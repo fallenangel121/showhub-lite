@@ -4,7 +4,6 @@ import random
 init_db()
 conn = get_db()
 
-# Add shows
 shows = [
     ('Breaking Bad', 'Chemistry teacher turns meth kingpin', 'Crime, Drama', 2008),
     ('Game of Thrones', 'Noble families fight for the Iron Throne', 'Fantasy, Drama', 2011),
@@ -67,13 +66,11 @@ users = [
 conn.executemany('INSERT INTO users (username, email, password_hash) VALUES (?, ?, ?)', users)
 print(f'Added {len(users)} users')
 
-# Add reviews
 reviews = []
 used_combinations = set()
 for show_id in range(1, 32):
     num_reviews = random.randint(2, 8)
     for _ in range(num_reviews):
-        # Make sure user hasn't reviewed this show yet
         attempts = 0
         while attempts < 50:
             user_id = random.randint(1, 20)
@@ -83,7 +80,7 @@ for show_id in range(1, 32):
             attempts += 1
         
         if attempts >= 50:
-            break  # Skip if we can't find unique combination
+            break
         
         rating = random.randint(3, 5)
         comments = [
