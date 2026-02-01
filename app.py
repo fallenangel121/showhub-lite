@@ -161,6 +161,44 @@ def delete_review(review_id: int) -> Any:
     return redirect(url_for('show_detail', show_id=show_id))
 
 
+@app.route('/edit_review/<int:review_id>', methods=['GET', 'POST'])
+def edit_review(review_id: int) -> Any:
+    if 'user_id' not in session:
+        return redirect(url_for('login'))
+    
+    conn = get_db()
+    review = conn.execute('SELECT * FROM reviews WHERE id = ?', (review_id,)).fetchone()
+    
+    if not review or review['user_id'] != session['user_id']:
+        conn.close()
+        flash('Cannot edit this review')
+        return redirect(url_for('index'))
+    
+    if request.method == 'POST':
+        rating = int(request.form['rating'])
+        comment = request.form.get('comment', '')
+        
+        conn.execute('UPDATE reviews SET rating = ?, comment = ? WHERE id = ?',
+                    (rating, comment, review_id))
+        conn.commit()
+        conn.close()
+        flash('Review updated successfully')
+        return redirect(url_for('show_detail', show_id=review['show_id']))
+    
+    conn.close()
+    return render_template('edit_review.html', review=review)
+
+
+@app.errorhandler(404)
+def not_found(error: Any) -> tuple[str, int]:
+    return '<h1>404 - Page Not Found</h1><a href="/">Go Home</a>', 404
+
+
+@app.errorhandler(500)
+def server_error(error: Any) -> tuple[str, int]:
+    return '<h1>500 - Server Error</h1><a href="/">Go Home</a>', 500
+
+
 if __name__ == '__main__':
     init_db()
     

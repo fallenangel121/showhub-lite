@@ -12,6 +12,7 @@
     <p><strong><a href="/profile/{{ review.username }}">{{ review.username }}</a></strong> rated: {{ review.rating }}/5</p>
     <p>{{ review.comment }}</p>
     {% if session.user_id == review.user_id %}
+    <a href="/edit_review/{{ review.id }}">Edit</a>
     <form method="POST" action="/delete_review/{{ review.id }}" style="display: inline;">
         <button type="submit">Delete</button>
     </form>
