@@ -1,4 +1,5 @@
-from flask import Flask, render_template, request, redirect, url_for, session
+from flask import Flask, render_template, request, redirect, url_for, session, flash
+from typing import Any
 import sqlite3
 from database import get_db, init_db, hash_password, verify_password
 
@@ -7,7 +8,7 @@ app.secret_key = 'dev-secret-key-change-in-production'
 
 
 @app.route('/')
-def index():
+def index() -> str:
     conn = get_db()
     shows = conn.execute('SELECT * FROM shows ORDER BY title').fetchall()
     conn.close()
@@ -15,7 +16,7 @@ def index():
 
 
 @app.route('/show/<int:show_id>')
-def show_detail(show_id):
+def show_detail(show_id: int) -> str:
     conn = get_db()
     show = conn.execute('SELECT * FROM shows WHERE id = ?', (show_id,)).fetchone()
     reviews = conn.execute('''
@@ -29,7 +30,7 @@ def show_detail(show_id):
 
 
 @app.route('/register', methods=['GET', 'POST'])
-def register():
+def register() -> Any:
     if request.method == 'POST':
         username = request.form['username']
         email = request.form['email']
@@ -41,16 +42,18 @@ def register():
                         (username, email, hash_password(password)))
             conn.commit()
             conn.close()
+            flash('Registration successful! Please login.')
             return redirect(url_for('login'))
         except sqlite3.IntegrityError:
             conn.close()
-            return render_template('register.html', error='Username or email already exists')
+            flash('Username or email already exists')
+            return render_template('register.html')
     
     return render_template('register.html')
 
 
 @app.route('/login', methods=['GET', 'POST'])
-def login():
+def login() -> Any:
     if request.method == 'POST':
         email = request.form['email']
         password = request.form['password']
@@ -62,21 +65,24 @@ def login():
         if user and verify_password(password, user['password_hash']):
             session['user_id'] = user['id']
             session['username'] = user['username']
+            flash('Login successful!')
             return redirect(url_for('index'))
         
-        return render_template('login.html', error='Invalid credentials')
+        flash('Invalid credentials')
+        return render_template('login.html')
     
     return render_template('login.html')
 
 
 @app.route('/logout')
-def logout():
+def logout() -> Any:
     session.clear()
+    flash('Logged out successfully')
     return redirect(url_for('index'))
 
 
 @app.route('/add_review/<int:show_id>', methods=['POST'])
-def add_review(show_id):
+def add_review(show_id: int) -> Any:
     if 'user_id' not in session:
         return redirect(url_for('login'))
     
@@ -88,15 +94,16 @@ def add_review(show_id):
         conn.execute('INSERT INTO reviews (user_id, show_id, rating, comment) VALUES (?, ?, ?, ?)',
                     (session['user_id'], show_id, rating, comment))
         conn.commit()
+        flash('Review added successfully!')
     except sqlite3.IntegrityError:
-        pass
+        flash('You have already reviewed this show')
     conn.close()
     
     return redirect(url_for('show_detail', show_id=show_id))
 
 
 @app.route('/delete_review/<int:review_id>', methods=['POST'])
-def delete_review(review_id):
+def delete_review(review_id: int) -> Any:
     if 'user_id' not in session:
         return redirect(url_for('login'))
     
@@ -106,8 +113,10 @@ def delete_review(review_id):
     if review and review['user_id'] == session['user_id']:
         conn.execute('DELETE FROM reviews WHERE id = ?', (review_id,))
         conn.commit()
+        flash('Review deleted successfully')
         show_id = review['show_id']
     else:
+        flash('Cannot delete this review')
         show_id = 1
     
     conn.close()

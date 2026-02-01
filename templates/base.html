@@ -20,6 +20,13 @@
         {% endif %}
     </div>
     <div class="content">
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for message in messages %}
+                <p style="background: #d4edda; padding: 10px; border: 1px solid #c3e6cb; border-radius: 5px;">{{ message }}</p>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
         {% block content %}{% endblock %}
     </div>
 </body>
