@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>{{ user.username }}'s Profile</h1>
+
+<p><strong>Email:</strong> {{ user.email }}</p>
+
+<h2>Reviews ({{ reviews|length }})</h2>
+
+{% for review in reviews %}
+<div class="show-card">
+    <h3>{{ review.show_title }}</h3>
+    <p><strong>Rating:</strong> {{ review.rating }}/5</p>
+    <p>{{ review.comment }}</p>
+</div>
+{% endfor %}
+{% endblock %}

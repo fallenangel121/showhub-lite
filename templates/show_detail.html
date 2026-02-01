@@ -9,7 +9,7 @@
 <h2>Reviews</h2>
 {% for review in reviews %}
 <div class="show-card">
-    <p><strong>{{ review.username }}</strong> rated: {{ review.rating }}/5</p>
+    <p><strong><a href="/profile/{{ review.username }}">{{ review.username }}</a></strong> rated: {{ review.rating }}/5</p>
     <p>{{ review.comment }}</p>
     {% if session.user_id == review.user_id %}
     <form method="POST" action="/delete_review/{{ review.id }}" style="display: inline;">

@@ -12,7 +12,9 @@
 <body>
     <div class="nav">
         <a href="/">Home</a>
+        <a href="/search">Search</a>
         {% if session.user_id %}
+            <a href="/profile/{{ session.username }}">Profile</a>
             <a href="/logout">Logout</a>
         {% else %}
             <a href="/login">Login</a>

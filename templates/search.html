@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>Search TV Shows</h1>
+
+<form method="GET" action="/search">
+    <input type="text" name="q" value="{{ query }}" placeholder="Search by title or genre..." style="width: 300px; padding: 5px;">
+    <button type="submit">Search</button>
+</form>
+
+{% if query %}
+<h2>Results for "{{ query }}"</h2>
+{% if shows %}
+{% for show in shows %}
+<div class="show-card">
+    <h3>{{ show.title }}</h3>
+    <p>{{ show.genre }} ({{ show.release_year }})</p>
+    <p>{{ show.description }}</p>
+    <a href="/show/{{ show.id }}">View Details</a>
+</div>
+{% endfor %}
+{% else %}
+<p>No shows found.</p>
+{% endif %}
+{% endif %}
+{% endblock %}

@@ -15,6 +15,23 @@ def index() -> str:
     return render_template('index.html', shows=shows)
 
 
+@app.route('/search')
+def search() -> str:
+    query = request.args.get('q', '').strip()
+    conn = get_db()
+    
+    if query:
+        shows = conn.execute(
+            'SELECT * FROM shows WHERE title LIKE ? OR genre LIKE ? ORDER BY title',
+            (f'%{query}%', f'%{query}%')
+        ).fetchall()
+    else:
+        shows = []
+    
+    conn.close()
+    return render_template('search.html', shows=shows, query=query)
+
+
 @app.route('/show/<int:show_id>')
 def show_detail(show_id: int) -> str:
     conn = get_db()
@@ -79,6 +96,27 @@ def logout() -> Any:
     session.clear()
     flash('Logged out successfully')
     return redirect(url_for('index'))
+
+
+@app.route('/profile/<username>')
+def profile(username: str) -> str:
+    conn = get_db()
+    user = conn.execute('SELECT * FROM users WHERE username = ?', (username,)).fetchone()
+    
+    if not user:
+        conn.close()
+        return redirect(url_for('index'))
+    
+    reviews = conn.execute('''
+        SELECT reviews.*, shows.title as show_title
+        FROM reviews
+        JOIN shows ON reviews.show_id = shows.id
+        WHERE reviews.user_id = ?
+        ORDER BY reviews.id DESC
+    ''', (user['id'],)).fetchall()
+    
+    conn.close()
+    return render_template('profile.html', user=user, reviews=reviews)
 
 
 @app.route('/add_review/<int:show_id>', methods=['POST'])
