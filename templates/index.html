@@ -1,14 +1,24 @@
 {% extends "base.html" %}
+{% from "macros.html" import rating_stars %}
 
 {% block content %}
 <h1>TV Shows</h1>
 
+<div class="show-grid">
 {% for show in shows %}
-<div class="show-card">
-    <h3>{{ show.title }}</h3>
-    <p>{{ show.genre }} ({{ show.release_year }})</p>
-    <p>{{ show.description }}</p>
-    <a href="/show/{{ show.id }}">View Details</a>
-</div>
+    <div class="show-card">
+        <h3>{{ show.title }}</h3>
+        <p style="color: #718096; font-size: 14px; margin: 5px 0;">{{ show.genre }} • {{ show.release_year }}</p>
+        
+        {% if show.review_count > 0 %}
+            {{ rating_stars(show.avg_rating, show.review_count) }}
+        {% else %}
+            <p style="color: #a0aec0; font-size: 14px; margin: 10px 0;">No reviews yet</p>
+        {% endif %}
+        
+        <p style="margin: 15px 0;">{{ show.description[:120] }}{% if show.description|length > 120 %}...{% endif %}</p>
+        <a href="/show/{{ show.id }}" style="color: #ff6f00; font-weight: 600;">View Details →</a>
+    </div>
 {% endfor %}
+</div>
 {% endblock %}

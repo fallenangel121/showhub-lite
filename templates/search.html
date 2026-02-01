@@ -1,26 +1,29 @@
 {% extends "base.html" %}
 
 {% block content %}
-<h1>Search TV Shows</h1>
-
-<form method="GET" action="/search">
-    <input type="text" name="q" value="{{ query }}" placeholder="Search by title or genre..." style="width: 300px; padding: 5px;">
-    <button type="submit">Search</button>
-</form>
+<div class="search-container">
+    <h1>Search TV Shows</h1>
+    <form method="GET" action="/search">
+        <input type="text" name="q" value="{{ query }}" placeholder="Search by title or genre..." style="width: 100%; max-width: 500px;">
+        <button type="submit">Search</button>
+    </form>
+</div>
 
 {% if query %}
 <h2>Results for "{{ query }}"</h2>
 {% if shows %}
+<div class="show-grid">
 {% for show in shows %}
 <div class="show-card">
     <h3>{{ show.title }}</h3>
-    <p>{{ show.genre }} ({{ show.release_year }})</p>
-    <p>{{ show.description }}</p>
-    <a href="/show/{{ show.id }}">View Details</a>
+    <p style="color: #718096; font-size: 14px;">{{ show.genre }} • {{ show.release_year }}</p>
+    <p style="margin: 15px 0;">{{ show.description[:120] }}{% if show.description|length > 120 %}...{% endif %}</p>
+    <a href="/show/{{ show.id }}" style="color: #ff6f00; font-weight: 600;">View Details →</a>
 </div>
 {% endfor %}
+</div>
 {% else %}
-<p>No shows found.</p>
+<p style="color: #718096; text-align: center; margin-top: 30px;">No shows found matching "{{ query }}"</p>
 {% endif %}
 {% endif %}
 {% endblock %}

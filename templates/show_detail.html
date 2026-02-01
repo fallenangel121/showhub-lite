@@ -1,31 +1,60 @@
 {% extends "base.html" %}
+{% from "macros.html" import rating_stars %}
 
 {% block content %}
 <h1>{{ show.title }}</h1>
-<p><strong>Genre:</strong> {{ show.genre }}</p>
-<p><strong>Year:</strong> {{ show.release_year }}</p>
-<p>{{ show.description }}</p>
+<p style="color: #718096; font-size: 16px; margin: 10px 0;"><strong>Genre:</strong> {{ show.genre }} • <strong>Year:</strong> {{ show.release_year }}</p>
 
-<h2>Reviews</h2>
+{% if review_count > 0 %}
+    {{ rating_stars(avg_rating, review_count) }}
+{% else %}
+    <p style="color: #a0aec0; font-size: 14px; margin: 10px 0;">No reviews yet. Be the first to review!</p>
+{% endif %}
+
+<p style="margin: 20px 0; line-height: 1.8;">{{ show.description }}</p>
+
+<h2 style="margin-top: 30px;">Reviews</h2>
 {% for review in reviews %}
 <div class="show-card">
-    <p><strong><a href="/profile/{{ review.username }}">{{ review.username }}</a></strong> rated: {{ review.rating }}/5</p>
-    <p>{{ review.comment }}</p>
+    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+        <strong><a href="/profile/{{ review.username }}" style="color: #ff6f00;">{{ review.username }}</a></strong>
+        <span style="color: #ffa726; font-size: 18px;">
+            {% for i in range(review.rating) %}★{% endfor %}
+            {% for i in range(5 - review.rating) %}☆{% endfor %}
+        </span>
+    </div>
+    <p style="color: #4a5568; line-height: 1.6;">{{ review.comment }}</p>
     {% if session.user_id == review.user_id %}
-    <a href="/edit_review/{{ review.id }}">Edit</a>
-    <form method="POST" action="/delete_review/{{ review.id }}" style="display: inline;">
-        <button type="submit">Delete</button>
-    </form>
+    <div style="margin-top: 15px;">
+        <a href="/edit_review/{{ review.id }}" style="color: #ff6f00; font-weight: 600; margin-right: 15px;">Edit</a>
+        <form method="POST" action="/delete_review/{{ review.id }}" style="display: inline;">
+            <button type="submit" style="background: #e53e3e; padding: 8px 16px;">Delete</button>
+        </form>
+    </div>
     {% endif %}
 </div>
 {% endfor %}
 
 {% if session.user_id %}
-<h3>Add Review</h3>
-<form method="POST" action="/add_review/{{ show.id }}">
-    <p>Rating: <input type="number" name="rating" min="1" max="5" required></p>
-    <p>Comment: <textarea name="comment" rows="4" cols="50"></textarea></p>
-    <button type="submit">Submit Review</button>
-</form>
+<h3 style="margin-top: 30px;">Add Your Review</h3>
+<div class="show-card">
+    <form method="POST" action="/add_review/{{ show.id }}">
+        <label>Rating (1-5 stars)</label>
+        <select name="rating" required style="padding: 12px;">
+            <option value="5">★★★★★ (5 - Excellent)</option>
+            <option value="4">★★★★☆ (4 - Very Good)</option>
+            <option value="3">★★★☆☆ (3 - Good)</option>
+            <option value="2">★★☆☆☆ (2 - Fair)</option>
+            <option value="1">★☆☆☆☆ (1 - Poor)</option>
+        </select>
+        
+        <label>Your Review</label>
+        <textarea name="comment" rows="5" placeholder="Share your thoughts about this show..."></textarea>
+        
+        <button type="submit">Submit Review</button>
+    </form>
+</div>
+{% else %}
+<p style="margin-top: 30px; color: #718096;"><a href="/login" style="color: #ff6f00;">Login</a> to add your review</p>
 {% endif %}
 {% endblock %}

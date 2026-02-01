@@ -3,29 +3,331 @@
 <head>
     <title>ShowHub</title>
     <style>
-        body { font-family: Arial; margin: 20px; }
-        .nav { background: #333; padding: 10px; }
-        .nav a { color: white; margin-right: 15px; text-decoration: none; }
-        .show-card { border: 1px solid #ddd; padding: 15px; margin: 10px 0; }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%);
+            min-height: 100vh;
+            padding-bottom: 50px;
+        }
+        
+        .nav { 
+            background: linear-gradient(135deg, #ff6f00 0%, #e65100 100%);
+            padding: 15px 0;
+            box-shadow: 0 2px 10px rgba(255, 111, 0, 0.3);
+            animation: slideDown 0.5s ease-out;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 32px;
+            font-weight: 900;
+            color: white;
+            text-decoration: none;
+            letter-spacing: -1px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .logo:hover {
+            transform: scale(1.05);
+            text-shadow: 3px 3px 8px rgba(0,0,0,0.4);
+        }
+        
+        .logo-accent {
+            color: #fff59d;
+            font-weight: 800;
+        }
+        
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        @keyframes slideDown {
+            from {
+                transform: translateY(-100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        
+        .nav a { 
+            color: white;
+            margin-right: 0;
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            padding: 10px 20px;
+            border-radius: 25px;
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+        }
+        
+        .nav a:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        
+        .content {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+            animation: fadeIn 0.8s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .show-card { 
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin: 20px 0;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.07);
+            transition: all 0.3s ease;
+            animation: scaleIn 0.5s ease-out;
+            border-left: 4px solid #ff6f00;
+        }
+        
+        @keyframes scaleIn {
+            from {
+                transform: scale(0.95);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+        
+        .show-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 24px rgba(255, 111, 0, 0.2);
+        }
+        
+        .show-card h2,
+        .show-card h3 {
+            color: #2d3748;
+            margin-bottom: 12px;
+            font-size: 24px;
+            font-weight: 700;
+        }
+        
+        .show-card p {
+            color: #718096;
+            line-height: 1.8;
+            margin: 8px 0;
+            font-size: 15px;
+        }
+        
+        .show-card a {
+            color: #ff6f00;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-block;
+            margin-top: 10px;
+        }
+        
+        .show-card a:hover {
+            color: #d84315;
+            transform: translateX(5px);
+        }
+        
+        .flash-message {
+            background: linear-gradient(135deg, #ff9800, #ff6f00);
+            color: white;
+            padding: 16px 24px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            animation: slideRight 0.5s ease-out;
+            box-shadow: 0 4px 12px rgba(255, 152, 0, 0.3);
+            font-weight: 500;
+        }
+        
+        @keyframes slideRight {
+            from {
+                transform: translateX(-100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        input, textarea, select {
+            width: 100%;
+            padding: 14px 16px;
+            margin: 10px 0;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            background: white;
+        }
+        
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #ff6f00;
+            box-shadow: 0 0 0 3px rgba(255, 111, 0, 0.1);
+            background: #fafbfc;
+        }
+        
+        button, .button {
+            background: linear-gradient(135deg, #ff6f00, #d84315);
+            color: white;
+            padding: 14px 32px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            box-shadow: 0 4px 12px rgba(255, 111, 0, 0.3);
+        }
+        
+        button:hover, .button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(255, 111, 0, 0.4);
+        }
+        
+        button:active, .button:active {
+            transform: translateY(0);
+        }
+        
+        h1 {
+            color: #2d3748;
+            text-shadow: none;
+            margin-bottom: 30px;
+            font-size: 42px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+        
+        .show-card h2,
+        .show-card h3 {
+            color: #2d3748;
+            margin-bottom: 12px;
+            font-size: 24px;
+            font-weight: 700;
+        }
+        
+        .search-container {
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.07);
+            margin-bottom: 30px;
+        }
+        
+        .search-container h1,
+        .search-container h2 {
+            color: #2d3748;
+            text-shadow: none;
+        }
+        
+        form h2 {
+            color: #2d3748;
+            text-shadow: none;
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+        
+        label {
+            color: #4a5568;
+            font-weight: 600;
+            display: block;
+            margin: 15px 0 5px 0;
+        }
+        
+        .show-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+        
+        .rating-display {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 10px 0;
+        }
+        
+        .rating-display .stars {
+            color: #ffa726;
+            font-size: 20px;
+            letter-spacing: 2px;
+        }
+        
+        .rating-display .rating-value {
+            color: #2d3748;
+            font-weight: 700;
+            font-size: 16px;
+        }
+        
+        .rating-display .review-count {
+            color: #718096;
+            font-size: 14px;
+        }
     </style>
 </head>
 <body>
     <div class="nav">
-        <a href="/">Home</a>
-        <a href="/search">Search</a>
-        {% if session.user_id %}
-            <a href="/profile/{{ session.username }}">Profile</a>
-            <a href="/logout">Logout</a>
-        {% else %}
-            <a href="/login">Login</a>
-            <a href="/register">Register</a>
-        {% endif %}
+        <div class="nav-container">
+            <a href="/" class="logo">Show<span class="logo-accent">Hub</span></a>
+            <div class="nav-links">
+                <a href="/search">Search</a>
+                {% if session.user_id %}
+                    <a href="/profile/{{ session.username }}">Profile</a>
+                    <a href="/logout">Logout</a>
+                {% else %}
+                    <a href="/login">Login</a>
+                    <a href="/register">Register</a>
+                {% endif %}
+            </div>
+        </div>
     </div>
     <div class="content">
         {% with messages = get_flashed_messages() %}
             {% if messages %}
                 {% for message in messages %}
-                <p style="background: #d4edda; padding: 10px; border: 1px solid #c3e6cb; border-radius: 5px;">{{ message }}</p>
+                <div class="flash-message">{{ message }}</div>
                 {% endfor %}
             {% endif %}
         {% endwith %}

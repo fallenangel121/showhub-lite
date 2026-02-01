@@ -1,6 +1,5 @@
 import sqlite3
 import hashlib
-from typing import Optional
 
 DATABASE = 'showhub.db'
 
@@ -15,7 +14,7 @@ def get_db():
 def init_db():
     """Initialize database with tables"""
     conn = get_db()
-    
+
     conn.execute('''
         CREATE TABLE IF NOT EXISTS users (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -24,7 +23,7 @@ def init_db():
             password_hash TEXT NOT NULL
         )
     ''')
-    
+
     conn.execute('''
         CREATE TABLE IF NOT EXISTS shows (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -34,7 +33,7 @@ def init_db():
             release_year INTEGER
         )
     ''')
-    
+
     conn.execute('''
         CREATE TABLE IF NOT EXISTS reviews (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -47,7 +46,7 @@ def init_db():
             UNIQUE(user_id, show_id)
         )
     ''')
-    
+
     conn.commit()
     conn.close()
 
