@@ -11,6 +11,11 @@
 <div class="show-card">
     <p><strong>{{ review.username }}</strong> rated: {{ review.rating }}/5</p>
     <p>{{ review.comment }}</p>
+    {% if session.user_id == review.user_id %}
+    <form method="POST" action="/delete_review/{{ review.id }}" style="display: inline;">
+        <button type="submit">Delete</button>
+    </form>
+    {% endif %}
 </div>
 {% endfor %}
 

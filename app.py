@@ -1,4 +1,5 @@
 from flask import Flask, render_template, request, redirect, url_for, session
+import sqlite3
 from database import get_db, init_db, hash_password, verify_password
 
 app = Flask(__name__)
@@ -74,6 +75,59 @@ def logout():
     return redirect(url_for('index'))
 
 
+@app.route('/add_review/<int:show_id>', methods=['POST'])
+def add_review(show_id):
+    if 'user_id' not in session:
+        return redirect(url_for('login'))
+    
+    rating = int(request.form['rating'])
+    comment = request.form.get('comment', '')
+    
+    conn = get_db()
+    try:
+        conn.execute('INSERT INTO reviews (user_id, show_id, rating, comment) VALUES (?, ?, ?, ?)',
+                    (session['user_id'], show_id, rating, comment))
+        conn.commit()
+    except sqlite3.IntegrityError:
+        pass
+    conn.close()
+    
+    return redirect(url_for('show_detail', show_id=show_id))
+
+
+@app.route('/delete_review/<int:review_id>', methods=['POST'])
+def delete_review(review_id):
+    if 'user_id' not in session:
+        return redirect(url_for('login'))
+    
+    conn = get_db()
+    review = conn.execute('SELECT * FROM reviews WHERE id = ?', (review_id,)).fetchone()
+    
+    if review and review['user_id'] == session['user_id']:
+        conn.execute('DELETE FROM reviews WHERE id = ?', (review_id,))
+        conn.commit()
+        show_id = review['show_id']
+    else:
+        show_id = 1
+    
+    conn.close()
+    return redirect(url_for('show_detail', show_id=show_id))
+
+
 if __name__ == '__main__':
     init_db()
+    
+    conn = get_db()
+    show_count = conn.execute('SELECT COUNT(*) FROM shows').fetchone()[0]
+    
+    if show_count == 0:
+        shows = [
+            ('Breaking Bad', 'Chemistry teacher turns meth kingpin', 'Crime, Drama', 2008),
+            ('Game of Thrones', 'Noble families fight for the Iron Throne', 'Fantasy, Drama', 2011),
+            ('Stranger Things', 'Kids vs supernatural forces in the 80s', 'Sci-Fi, Horror', 2016),
+        ]
+        conn.executemany('INSERT INTO shows (title, description, genre, release_year) VALUES (?, ?, ?, ?)', shows)
+        conn.commit()
+    
+    conn.close()
     app.run(debug=True)
