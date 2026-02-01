@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>{{ show.title }}</h1>
+<p><strong>Genre:</strong> {{ show.genre }}</p>
+<p><strong>Year:</strong> {{ show.release_year }}</p>
+<p>{{ show.description }}</p>
+
+<h2>Reviews</h2>
+{% for review in reviews %}
+<div class="show-card">
+    <p><strong>{{ review.username }}</strong> rated: {{ review.rating }}/5</p>
+    <p>{{ review.comment }}</p>
+</div>
+{% endfor %}
+
+{% if session.user_id %}
+<h3>Add Review</h3>
+<form method="POST" action="/add_review/{{ show.id }}">
+    <p>Rating: <input type="number" name="rating" min="1" max="5" required></p>
+    <p>Comment: <textarea name="comment" rows="4" cols="50"></textarea></p>
+    <button type="submit">Submit Review</button>
+</form>
+{% endif %}
+{% endblock %}
