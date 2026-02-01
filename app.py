@@ -191,12 +191,12 @@ def edit_review(review_id: int) -> Any:
 
 @app.errorhandler(404)
 def not_found(error: Any) -> tuple[str, int]:
-    return '<h1>404 - Page Not Found</h1><a href="/">Go Home</a>', 404
+    return render_template('404.html'), 404
 
 
 @app.errorhandler(500)
 def server_error(error: Any) -> tuple[str, int]:
-    return '<h1>500 - Server Error</h1><a href="/">Go Home</a>', 500
+    return render_template('500.html'), 500
 
 
 if __name__ == '__main__':
